@@ -264,7 +264,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         formats?: array<Param|string|list<scalar|Param|null>>,
  *     },
  *     assets?: bool|array{ // Assets configuration
- *         enabled?: bool|Param, // Default: false
+ *         enabled?: bool|Param, // Default: true
  *         strict_mode?: bool|Param, // Throw an exception if an entry is missing from the manifest.json. // Default: false
  *         version_strategy?: scalar|Param|null, // Default: null
  *         version?: scalar|Param|null, // Default: null
@@ -283,7 +283,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         }>,
  *     },
  *     asset_mapper?: bool|array{ // Asset Mapper configuration
- *         enabled?: bool|Param, // Default: false
+ *         enabled?: bool|Param, // Default: true
  *         paths?: Param|string|array<scalar|Param|null>,
  *         excluded_patterns?: list<scalar|Param|null>,
  *         exclude_dotfiles?: bool|Param, // If true, any files starting with "." will be excluded from the asset mapper. // Default: true
@@ -352,7 +352,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Default: false
  *     },
  *     serializer?: bool|array{ // Serializer configuration
- *         enabled?: bool|Param, // Default: false
+ *         enabled?: bool|Param, // Default: true
  *         enable_attributes?: bool|Param, // Default: true
  *         name_converter?: scalar|Param|null,
  *         circular_reference_handler?: scalar|Param|null,
@@ -1586,7 +1586,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Default: false
  *     },
  *     markdown?: bool|array{
- *         enabled?: bool|Param, // Default: false
+ *         enabled?: bool|Param, // Default: true
  *     },
  *     intl?: bool|array{
  *         enabled?: bool|Param, // Default: false
@@ -1625,6 +1625,975 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         ...<string, mixed>
  *     },
  * }
+ * @psalm-type AiConfig = array{
+ *     platform?: array{
+ *         albert?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             base_url?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         amazeeai?: array<array{ // Default: []
+ *             base_url?: string|Param,
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         anthropic?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             version?: string|Param|null, // Default: null
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             cache_retention?: "none"|"short"|"long"|Param, // Prompt cache retention policy for Anthropic models // Default: "short"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         azure?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             base_url?: string|Param,
+ *             deployment?: string|Param,
+ *             api_version?: string|Param, // The used API version
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         bedrock?: array<array{ // Default: []
+ *             api?: "invoke_model"|"completions"|"responses"|"messages"|Param, // Inference engine and protocol: the SDK-based InvokeModel API, or one of the Bedrock Mantle routes // Default: "invoke_model"
+ *             bedrock_runtime_client?: string|Param|null, // Service ID of the Bedrock runtime client to use; only valid with "api: invoke_model" // Default: null
+ *             api_key?: string|Param, // Bedrock API key; when omitted, requests are signed with AWS SigV4. Mantle only
+ *             region?: string|Param, // AWS region the Mantle base URL is derived from, defaults to "us-west-2". Mantle only
+ *             credential_provider?: string|Param, // Service ID of the AsyncAws credential provider used for SigV4 signing. Mantle only
+ *             http_client?: string|Param, // Service ID of the HTTP client to use, defaults to "http_client". Mantle only
+ *             path?: string|Param, // Overrides the Mantle request path, for models served on the other path prefix
+ *             cache_retention?: "none"|"short"|"long"|Param, // Anthropic Messages prompt-cache retention, defaults to "short"; only valid with "api: messages"
+ *             workspace?: string|Param, // Bedrock Mantle workspace ID sent with Anthropic Messages requests; only valid with "api: messages"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         cache?: array<array{ // Default: []
+ *             platform?: string|Param,
+ *             service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *             cache_key?: string|Param, // Key used to store platform results, if not set, the current platform name will be used, the "prompt_cache_key" can be set during platform call to override this value
+ *             ttl?: int|Param,
+ *         }>,
+ *         cartesia?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             version?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         cerebras?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         cohere?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         decart?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             host?: string|Param, // Default: "https://api.decart.ai/v1"
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         deepgram?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             endpoint?: string|Param, // Deepgram REST API endpoint // Default: "https://api.deepgram.com/v1/"
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         deepseek?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         dockermodelrunner?: array<array{ // Default: []
+ *             host_url?: string|Param, // Default: "http://127.0.0.1:12434"
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         edenai?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 api?: bool|Param, // Fetch the models from the provider API instead of using the bundled list // Default: false
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         elevenlabs?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             endpoint?: string|Param, // Default: "https://api.elevenlabs.io/v1/"
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         failover?: array<array{ // Default: []
+ *             platforms?: list<scalar|Param|null>,
+ *             rate_limiter?: string|Param,
+ *         }>,
+ *         fireworks?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         gemini?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         generic?: array<array{ // Default: []
+ *             base_url?: string|Param,
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *             supports_completions?: bool|Param, // Default: true
+ *             supports_embeddings?: bool|Param, // Default: true
+ *             completions_path?: string|Param, // Default: "/v1/chat/completions"
+ *             embeddings_path?: string|Param, // Default: "/v1/embeddings"
+ *         }>,
+ *         higgsfield?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             api_secret?: string|Param,
+ *             base_url?: string|Param, // Base URL of the Higgsfield API. Defaults to "https://platform.higgsfield.ai" when null.
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         huggingface?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             provider?: string|Param|null, // Inference provider for chat completion, Hugging Face picks one when null // Default: null
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 api?: bool|Param, // Fetch the models from the provider API instead of using the bundled list // Default: false
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         lmstudio?: array<array{ // Default: []
+ *             host_url?: string|Param, // Default: "http://127.0.0.1:1234"
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         minimax?: array<array{ // Default: []
+ *             endpoint?: string|Param, // Default: "https://api.minimax.io/v1"
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         mistral?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             base_url?: string|Param, // Base URL of the Mistral API, e.g. "https://api.eu.mistral.ai" // Default: "https://api.mistral.ai"
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         ollama?: array<array{ // Default: []
+ *             endpoint?: string|Param, // Endpoint for Ollama (e.g. "http://127.0.0.1:11434" for local, or a cloud endpoint). If null, the http_client is used as-is and must already be configured with a base URI.
+ *             api_key?: string|Param, // API key for Ollama Cloud authentication (optional for local usage)
+ *             http_client?: string|Param, // Service ID of the HTTP client to use. When "endpoint" is null, this client must be pre-configured (e.g. with a base_uri). // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         openai?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             region?: scalar|Param|null, // The region for OpenAI API (EU, US, or null for default) // Default: null
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         openresponses?: array<array{ // Default: []
+ *             base_url?: string|Param,
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *             responses_path?: string|Param, // Default: "/v1/responses"
+ *         }>,
+ *         openrouter?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 api?: bool|Param, // Fetch the models from the provider API instead of using the bundled list // Default: false
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         ovh?: array<array{ // Default: []
+ *             api_key?: scalar|Param|null,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         perplexity?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         scaleway?: array<array{ // Default: []
+ *             api_key?: scalar|Param|null,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         together?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             endpoint?: string|Param, // Base endpoint for the Together API. Defaults to "https://api.together.xyz" when null.
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         transformersphp?: array<array{ // Default: []
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         typesafe?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         venice?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             endpoint?: string|Param, // Default: "https://api.venice.ai/api/v1/"
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         vertexai?: array<array{ // Default: []
+ *             location?: string|Param|null, // Required for the project-scoped endpoint. Must be set together with "project_id". // Default: null
+ *             project_id?: string|Param|null, // Required for the project-scoped endpoint. Must be set together with "location". // Default: null
+ *             api_key?: string|Param|null, // When set without "location" and "project_id", uses the global endpoint. Note: API keys only identify the project for billing and do not provide identity-based access control. For production use with IAM, audit logging, or data residency, prefer the project-scoped endpoint with service account authentication. // Default: null
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *         voyage?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Service ID of the HTTP client to use // Default: "http_client"
+ *             model_catalog?: Param|string|array{ // Model catalog of the platform, a string is short for the "service" option
+ *                 service?: string|Param, // Service ID of a custom model catalog to use instead of the bridge one
+ *                 models?: array<array{ // Default: []
+ *                     class?: string|Param, // The fully qualified class name of the model (must extend Symfony\AI\Platform\Model) // Default: "Symfony\\AI\\Platform\\Model"
+ *                     capabilities?: list<value-of<\Symfony\AI\Platform\Capability>|\Symfony\AI\Platform\Capability|Param>,
+ *                 }>,
+ *                 cache?: bool|array{ // Caches the model lookups, "true" is short for enabling it with the defaults
+ *                     enabled?: bool|Param, // Default: false
+ *                     service?: string|Param, // The cache service id as defined under the "cache" configuration key // Default: "cache.app"
+ *                     ttl?: int|Param, // Lifetime of the cached lookups in seconds // Default: 3600
+ *                 },
+ *             },
+ *         }>,
+ *     },
+ *     agent?: array<array{ // Default: []
+ *         platform?: string|Param, // Service name of platform // Default: "Symfony\\AI\\Platform\\PlatformInterface"
+ *         model?: mixed,
+ *         memory?: mixed, // Memory configuration: string for static memory, or array with "service" key for service reference // Default: null
+ *         prompt?: Param|string|array{ // The system prompt configuration
+ *             text?: string|Param, // The system prompt text
+ *             file?: string|Param, // Path to file containing the system prompt
+ *             include_tools?: bool|Param, // Include tool definitions at the end of the system prompt // Default: false
+ *             enable_translation?: bool|Param, // Enable translation for the system prompt // Default: false
+ *             translation_domain?: string|Param|null, // The translation domain for the system prompt // Default: null
+ *         },
+ *         tools?: bool|array{ // Tools are opt-in: set to true to inject all services tagged with "ai.tool", or configure an explicit list of tools. When the option is omitted (or set to null or false), no tools are registered.
+ *             enabled?: bool|Param, // Default: false
+ *             execution_strategy?: scalar|Param|null, // The tool execution strategy. Built-in options are "sequential" (default) and "fiber". A custom service ID implementing ToolExecutorInterface can also be provided. // Default: null
+ *             services?: list<Param|string|array{ // Default: []
+ *                 service?: string|Param,
+ *                 agent?: string|Param,
+ *                 mcp_server?: string|Param, // A remote MCP server whose tools are exposed to this agent, as "<client>.<server>" referencing a connection configured under "mcp.clients".
+ *                 name?: string|Param,
+ *                 description?: string|Param,
+ *                 method?: string|Param,
+ *                 prefix?: string|Param, // Only with "mcp_server": prefix put in front of every remote tool name. Defaults to "<server>_", an empty string exposes the names as the server advertises them.
+ *             }>,
+ *         },
+ *         include_sources?: bool|Param, // Include sources exposed by tools as part of the tool result metadata // Default: false
+ *         message_store?: string|Param|null, // Service name of the message store continuing and saving the conversations of the agent by their ID // Default: null
+ *         max_tool_calls?: scalar|Param|null, // Maximum number of tool calls per agent call, null to disable // Default: 50
+ *         fault_tolerant_toolbox?: bool|Param, // Continue the agent run even if a tool call fails // Default: true
+ *         speech?: bool|array{ // Speech (TTS/STT) decorator configuration
+ *             enabled?: bool|Param, // Default: true
+ *             text_to_speech_platform?: string|Param|null, // Service name of the TTS platform (e.g. ai.platform.elevenlabs). // Default: null
+ *             speech_to_text_platform?: string|Param|null, // Service name of the STT platform (e.g. ai.platform.openai). // Default: null
+ *             tts_model?: string|Param|null, // Text-to-speech model name // Default: null
+ *             tts_options?: mixed, // Provider-specific TTS options // Default: []
+ *             stt_model?: string|Param|null, // Speech-to-text model name // Default: null
+ *             stt_options?: mixed, // Provider-specific STT options // Default: []
+ *         },
+ *     }>,
+ *     multi_agent?: array<array{ // Default: []
+ *         orchestrator?: string|Param, // Service ID of the orchestrator agent
+ *         handoffs?: array<list<scalar|Param|null>>,
+ *         fallback?: string|Param, // Service ID of the fallback agent for unmatched requests
+ *     }>,
+ *     store?: array{
+ *         azuresearch?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             api_key?: string|Param,
+ *             api_version?: string|Param,
+ *             index_name?: string|Param, // The name of the store will be used if the "index_name" option is not set
+ *             http_client?: string|Param, // Default: "http_client"
+ *             vector_field?: string|Param, // Default: "vector"
+ *         }>,
+ *         cache?: array<array{ // Default: []
+ *             service?: string|Param, // Default: "cache.app"
+ *             cache_key?: string|Param, // The name of the store will be used if the key is not set.
+ *             strategy?: string|Param, // Default: "cosine"
+ *         }>,
+ *         chromadb?: array<array{ // Default: []
+ *             client?: string|Param, // Default: "Codewithkyrian\\ChromaDB\\Client"
+ *             collection?: string|Param,
+ *             embedding_function?: string|Param, // Service id of a Codewithkyrian\ChromaDB\Embeddings\EmbeddingFunction, required to query the store with a TextQuery.
+ *         }>,
+ *         clickhouse?: array<array{ // Default: []
+ *             dsn?: string|Param,
+ *             http_client?: string|Param,
+ *             database?: string|Param,
+ *             table?: string|Param,
+ *         }>,
+ *         cloudflare?: array<array{ // Default: []
+ *             account_id?: string|Param,
+ *             api_key?: string|Param,
+ *             index_name?: string|Param,
+ *             http_client?: string|Param, // Default: "http_client"
+ *             dimensions?: int|Param, // Default: 1536
+ *             metric?: string|Param, // Default: "cosine"
+ *             endpoint?: string|Param,
+ *         }>,
+ *         doctrine?: array<array{ // Default: []
+ *             entity?: string|Param, // FQCN of the entity with #[Embedding] on a field, or on the class when it is mirrored.
+ *             metric?: "cosine"|"euclidean"|"inner_product"|Param, // Metric to use for vector similarity search. // Default: "cosine"
+ *             entity_manager?: string|Param, // Service id of the entity manager owning the entity. // Default: "doctrine.orm.entity_manager"
+ *             vectorizer?: string|Param|null, // Service id of the vectorizer embedding the entities on flush and through "ai:store:index", null turns embedding off. // Default: null
+ *             mirror_to?: string|Param|null, // Service id of the store to mirror the entity into, needs a "vectorizer" and #[Embedding] on the entity class, null turns mirroring off. // Default: null
+ *         }>,
+ *         elasticsearch?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             index_name?: string|Param,
+ *             vectors_field?: string|Param, // Default: "_vectors"
+ *             dimensions?: int|Param, // Default: 1536
+ *             metric?: string|Param, // Default: "cosine"
+ *             http_client?: string|Param,
+ *         }>,
+ *         manticoresearch?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             table?: string|Param,
+ *             field?: string|Param, // Default: "_vectors"
+ *             type?: string|Param, // Default: "hnsw"
+ *             metric?: string|Param, // Default: "cosine"
+ *             dimensions?: int|Param, // Default: 1536
+ *             quantization?: string|Param,
+ *             http_client?: string|Param,
+ *         }>,
+ *         mariadb?: array<array{ // Default: []
+ *             connection?: string|Param,
+ *             table_name?: string|Param,
+ *             index_name?: string|Param,
+ *             vector_field_name?: string|Param,
+ *             dimensions?: int|Param, // Number of dimensions of the vector column created by "ai:store:setup"
+ *             metric?: "cosine"|"euclidean"|"distance"|Param, // Distance metric to use for vector similarity search // Default: "euclidean"
+ *         }>,
+ *         meilisearch?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             api_key?: string|Param,
+ *             index_name?: string|Param,
+ *             http_client?: string|Param, // Default: "http_client"
+ *             embedder?: string|Param, // Default: "default"
+ *             vector_field?: string|Param, // Default: "_vectors"
+ *             dimensions?: int|Param, // Default: 1536
+ *             semantic_ratio?: float|Param, // The ratio between semantic (vector) and full-text search (0.0 to 1.0). Default: 1.0 (100% semantic) // Default: 1.0
+ *         }>,
+ *         memory?: array<array{ // Default: []
+ *             strategy?: string|Param,
+ *         }>,
+ *         milvus?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             api_key?: string|Param,
+ *             database?: string|Param,
+ *             collection?: string|Param,
+ *             vector_field?: string|Param, // Default: "_vectors"
+ *             dimensions?: int|Param, // Default: 1536
+ *             metric?: string|Param, // Default: "COSINE"
+ *             http_client?: string|Param,
+ *         }>,
+ *         mongodb?: array<array{ // Default: []
+ *             client?: string|Param, // Default: "MongoDB\\Client"
+ *             database?: string|Param,
+ *             collection?: string|Param,
+ *             index_name?: string|Param,
+ *             vector_field?: string|Param, // Default: "vector"
+ *             bulk_write?: bool|Param, // Default: false
+ *             dimensions?: int|Param, // Number of dimensions of the vector index created by "ai:store:setup"
+ *             metric?: "euclidean"|"cosine"|"dotProduct"|Param, // Distance function of the vector index created by "ai:store:setup"
+ *             index_fields?: mixed, // Extra fields of the vector index created by "ai:store:setup", like filter fields
+ *         }>,
+ *         neo4j?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             username?: string|Param,
+ *             password?: string|Param,
+ *             database?: string|Param,
+ *             vector_index_name?: string|Param,
+ *             node_name?: string|Param,
+ *             vector_field?: string|Param, // Default: "embeddings"
+ *             dimensions?: int|Param, // Default: 1536
+ *             metric?: string|Param, // Default: "cosine"
+ *             quantization?: bool|Param,
+ *             http_client?: string|Param,
+ *         }>,
+ *         opensearch?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             index_name?: string|Param,
+ *             vectors_field?: string|Param, // Default: "_vectors"
+ *             dimensions?: int|Param, // Default: 1536
+ *             metric?: string|Param, // Default: "l2"
+ *             http_client?: string|Param,
+ *         }>,
+ *         pinecone?: array<array{ // Default: []
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Default: "http_client"
+ *             index_name?: string|Param,
+ *             namespace?: string|Param,
+ *             filter?: list<scalar|Param|null>,
+ *             limit?: int|Param,
+ *             dimensions?: int|Param, // Number of dimensions of the index created by "ai:store:setup"
+ *             metric?: "cosine"|"euclidean"|"dotproduct"|Param, // Distance metric of the index created by "ai:store:setup"
+ *             cloud?: string|Param, // Cloud of the serverless index created by "ai:store:setup"
+ *             region?: string|Param, // Region of the serverless index created by "ai:store:setup"
+ *         }>,
+ *         postgres?: array<array{ // Default: []
+ *             dsn?: string|Param,
+ *             username?: string|Param,
+ *             password?: string|Param,
+ *             table_name?: string|Param,
+ *             vector_field?: string|Param, // Default: "embedding"
+ *             metric?: "cosine"|"inner_product"|"l1"|"l2"|Param, // Distance metric to use for vector similarity search // Default: "l2"
+ *             lang?: string|Param, // Default: "english"
+ *             dbal_connection?: string|Param,
+ *             dimensions?: int|Param, // Number of dimensions of the vector column created by "ai:store:setup" // Default: 1536
+ *             vector_type?: "vector"|"halfvec"|Param, // Type of the vector column created by "ai:store:setup" // Default: "vector"
+ *             index_method?: string|Param, // The pgvector index method // Default: "hnsw"
+ *             index_opclass?: string|Param|null, // The operator class of the index, the one of the distance by default (e.g. "vector_l2_ops"). // Default: null
+ *         }>,
+ *         qdrant?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             api_key?: string|Param,
+ *             collection_name?: string|Param, // The name of the store will be used if the "collection_name" is not set
+ *             http_client?: string|Param, // Default: "http_client"
+ *             dimensions?: int|Param, // Default: 1536
+ *             metric?: string|Param, // Default: "Cosine"
+ *             async?: bool|Param, // Default: false
+ *         }>,
+ *         redis?: array<array{ // Default: []
+ *             connection_parameters?: mixed, // see https://github.com/phpredis/phpredis?tab=readme-ov-file#example-1
+ *             client?: string|Param, // a service id of a Redis client
+ *             index_name?: string|Param,
+ *             key_prefix?: string|Param, // Default: "vector:"
+ *             metric?: "COSINE"|"L2"|"IP"|Param, // Distance metric to use for vector similarity search // Default: "COSINE"
+ *             dimensions?: int|Param, // Number of dimensions of the index created by "ai:store:setup"
+ *         }>,
+ *         s3vectors?: array<array{ // Default: []
+ *             client?: string|Param, // Service reference to an existing S3VectorsClient
+ *             configuration?: list<scalar|Param|null>,
+ *             vector_bucket_name?: string|Param,
+ *             index_name?: string|Param,
+ *             filter?: list<mixed>,
+ *             dimensions?: int|Param, // Number of dimensions of the index created by "ai:store:setup"
+ *             metric?: "cosine"|"euclidean"|Param, // Distance metric of the index created by "ai:store:setup"
+ *             limit?: int|Param, // Default number of results to return // Default: 3
+ *         }>,
+ *         sqlite?: array<array{ // Default: []
+ *             dsn?: string|Param,
+ *             connection?: string|Param,
+ *             table_name?: string|Param,
+ *             strategy?: string|Param,
+ *             vec?: bool|Param, // Default: false
+ *             metric?: "cosine"|"L2"|Param, // Default: "cosine"
+ *             dimensions?: int|Param, // Default: 1536
+ *         }>,
+ *         supabase?: array<array{ // Default: []
+ *             http_client?: string|Param, // Service ID of the HTTP client to use
+ *             url?: string|Param,
+ *             api_key?: string|Param,
+ *             table?: string|Param,
+ *             vector_field?: string|Param, // Default: "embedding"
+ *             dimensions?: int|Param, // Default: 1536
+ *             function_name?: string|Param, // Default: "match_documents"
+ *         }>,
+ *         surrealdb?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             username?: string|Param,
+ *             password?: string|Param,
+ *             namespace?: string|Param,
+ *             database?: string|Param,
+ *             table?: string|Param,
+ *             http_client?: string|Param, // Default: "http_client"
+ *             vector_field?: string|Param, // Default: "_vectors"
+ *             metric?: string|Param, // Default: "cosine"
+ *             dimensions?: int|Param, // Default: 1536
+ *             namespaced_user?: bool|Param,
+ *         }>,
+ *         typesense?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             api_key?: string|Param,
+ *             collection?: string|Param,
+ *             http_client?: string|Param, // Default: "http_client"
+ *             vector_field?: string|Param, // Default: "_vectors"
+ *             dimensions?: int|Param, // Default: 1536
+ *         }>,
+ *         weaviate?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             api_key?: string|Param,
+ *             http_client?: string|Param, // Default: "http_client"
+ *             collection?: string|Param, // The name of the store will be used if the "collection" is not set
+ *         }>,
+ *         vektor?: array<array{ // Default: []
+ *             storage_path?: string|Param, // Default: "%kernel.project_dir%/var/share"
+ *             dimensions?: int|Param, // Default: 1536
+ *         }>,
+ *     },
+ *     message_store?: array{
+ *         cache?: array<array{ // Default: []
+ *             service?: string|Param, // Default: "cache.app"
+ *             key?: string|Param, // The name of the message store will be used if the key is not set
+ *             ttl?: int|Param,
+ *         }>,
+ *         cloudflare?: array<array{ // Default: []
+ *             account_id?: string|Param,
+ *             api_key?: string|Param,
+ *             namespace?: string|Param,
+ *             endpoint_url?: string|Param, // If the version of the Cloudflare API is updated, use this key to support it.
+ *         }>,
+ *         doctrine?: array{
+ *             dbal?: array<array{ // Default: []
+ *                 connection?: string|Param,
+ *                 table_name?: string|Param, // The name of the message store will be used if the table_name is not set
+ *             }>,
+ *         },
+ *         meilisearch?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             api_key?: string|Param,
+ *             index_name?: string|Param,
+ *         }>,
+ *         memory?: array<array{ // Default: []
+ *         }>,
+ *         mongodb?: array<array{ // Default: []
+ *             client?: string|Param, // Default: "MongoDB\\Client"
+ *             database?: string|Param,
+ *             collection?: string|Param,
+ *         }>,
+ *         pogocache?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             password?: string|Param,
+ *             key?: string|Param,
+ *         }>,
+ *         redis?: array<array{ // Default: []
+ *             connection_parameters?: mixed, // see https://github.com/phpredis/phpredis?tab=readme-ov-file#example-1
+ *             client?: string|Param, // a service id of a Redis client
+ *             endpoint?: string|Param,
+ *             index_name?: string|Param,
+ *         }>,
+ *         session?: array<array{ // Default: []
+ *             identifier?: string|Param,
+ *         }>,
+ *         surrealdb?: array<array{ // Default: []
+ *             endpoint?: string|Param,
+ *             username?: string|Param,
+ *             password?: string|Param,
+ *             namespace?: string|Param,
+ *             database?: string|Param,
+ *             table?: string|Param,
+ *             namespaced_user?: bool|Param, // Using a namespaced user is a good practice to prevent any undesired access to a specific table, see https://surrealdb.com/docs/surrealdb/reference-guide/security-best-practices
+ *         }>,
+ *     },
+ *     vectorizer?: array<array{ // Default: []
+ *         platform?: string|Param, // Service name of platform // Default: "Symfony\\AI\\Platform\\PlatformInterface"
+ *         model?: mixed,
+ *     }>,
+ *     indexer?: array<array{ // Default: []
+ *         loader?: string|Param|null, // Service name of loader // Default: null
+ *         source?: mixed, // Source identifier (file path, URL, etc.) or array of sources // Default: null
+ *         transformers?: list<scalar|Param|null>,
+ *         filters?: list<scalar|Param|null>,
+ *         vectorizer?: scalar|Param|null, // Service name of vectorizer // Default: "Symfony\\AI\\Store\\Document\\VectorizerInterface"
+ *         store?: string|Param, // Service name of store // Default: "Symfony\\AI\\Store\\StoreInterface"
+ *     }>,
+ *     retriever?: array<array{ // Default: []
+ *         vectorizer?: scalar|Param|null, // Service name of vectorizer // Default: "Symfony\\AI\\Store\\Document\\VectorizerInterface"
+ *         store?: string|Param, // Service name of store // Default: "Symfony\\AI\\Store\\StoreInterface"
+ *     }>,
+ * }
+ * @psalm-type TwigComponentConfig = array{
+ *     defaults?: array<Param|string|array{ // Default: ["__deprecated__use_old_naming_behavior"]
+ *         template_directory?: scalar|Param|null, // Default: "components"
+ *         name_prefix?: scalar|Param|null, // Default: ""
+ *     }>,
+ *     anonymous_template_directory?: scalar|Param|null, // Defaults to `components`
+ *     profiler?: bool|array{ // Enables the profiler for Twig Component
+ *         enabled?: bool|Param, // Default: "%kernel.debug%"
+ *         collect_components?: bool|Param, // Collect components instances // Default: true
+ *     },
+ *     controllers_json?: scalar|Param|null, // Deprecated: The "twig_component.controllers_json" config option is deprecated, and will be removed in 3.0. // Default: null
+ * }
+ * @psalm-type StimulusConfig = array{
+ *     controller_paths?: list<scalar|Param|null>,
+ *     controllers_json?: scalar|Param|null, // Default: "%kernel.project_dir%/assets/controllers.json"
+ * }
+ * @psalm-type LiveComponentConfig = array{
+ *     secret?: scalar|Param|null, // The secret used to compute fingerprints and checksums // Default: "%kernel.secret%"
+ *     fetch_credentials?: "same-origin"|"include"|"omit"|Param, // The default fetch credentials mode for all Live Components ('same-origin', 'include', 'omit') // Default: "same-origin"
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -1637,6 +2606,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     security?: SecurityConfig,
  *     twig?: TwigConfig,
  *     twig_extra?: TwigExtraConfig,
+ *     ai?: AiConfig,
+ *     twig_component?: TwigComponentConfig,
+ *     stimulus?: StimulusConfig,
+ *     live_component?: LiveComponentConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1651,6 +2624,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         twig?: TwigConfig,
  *         web_profiler?: WebProfilerConfig,
  *         twig_extra?: TwigExtraConfig,
+ *         ai?: AiConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         stimulus?: StimulusConfig,
+ *         live_component?: LiveComponentConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -1664,6 +2641,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         security?: SecurityConfig,
  *         twig?: TwigConfig,
  *         twig_extra?: TwigExtraConfig,
+ *         ai?: AiConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         stimulus?: StimulusConfig,
+ *         live_component?: LiveComponentConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -1678,6 +2659,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         twig?: TwigConfig,
  *         web_profiler?: WebProfilerConfig,
  *         twig_extra?: TwigExtraConfig,
+ *         ai?: AiConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         stimulus?: StimulusConfig,
+ *         live_component?: LiveComponentConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,
