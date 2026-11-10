@@ -8,7 +8,7 @@ use App\Entity\Proposal;
 use App\Enum\Level;
 use App\Enum\Track;
 use Doctrine\ORM\EntityManagerInterface;
-use Mcp\Capability\Attribute\McpTool;
+use Mcp\Server\Capability\Attribute\McpTool;
 use Mcp\Schema\Enum\LoggingLevel;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\RequestContext;

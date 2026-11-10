@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Mcp\Loader;
 
 use App\Repository\ConferenceRepository;
-use Mcp\Capability\Registry\Loader\LoaderInterface;
-use Mcp\Capability\RegistryInterface;
+use Mcp\Server\Capability\Registry\Loader\LoaderInterface;
+use Mcp\Server\Capability\RegistryInterface;
 use Mcp\Schema\Content\TextResourceContents;
 use Mcp\Schema\ResourceDefinition;
 use Mcp\Schema\Tool;

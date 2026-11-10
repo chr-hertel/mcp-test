@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tool\Modern;
 
-use Mcp\Capability\Attribute\McpTool;
-use Mcp\Capability\RegistryInterface;
+use Mcp\Server\Capability\Attribute\McpTool;
+use Mcp\Server\Capability\RegistryInterface;
 use Mcp\Schema\Tool;
 use Mcp\Schema\ToolAnnotations;
 

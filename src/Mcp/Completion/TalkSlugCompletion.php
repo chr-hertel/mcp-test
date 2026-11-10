@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Completion;
 
 use App\Repository\TalkRepository;
-use Mcp\Capability\Completion\ProviderInterface;
+use Mcp\Server\Capability\Completion\ProviderInterface;
 
 /**
  * Argument completion for a talk slug, backed by the database.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Mcp\Event;
 
-use Mcp\Event\PromptListChangedEvent;
-use Mcp\Event\ResourceListChangedEvent;
-use Mcp\Event\ResourceTemplateListChangedEvent;
-use Mcp\Event\ToolListChangedEvent;
+use Mcp\Server\Event\PromptListChangedEvent;
+use Mcp\Server\Event\ResourceListChangedEvent;
+use Mcp\Server\Event\ResourceTemplateListChangedEvent;
+use Mcp\Server\Event\ToolListChangedEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 

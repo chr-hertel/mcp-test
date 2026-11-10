@@ -10,9 +10,9 @@ use App\Mcp\Completion\ConferenceDayCompletion;
 use App\Mcp\Completion\SpeakerSlugCompletion;
 use App\Repository\TalkRepository;
 use App\Service\ProgrammePresenter;
-use Mcp\Capability\Attribute\CompletionProvider;
-use Mcp\Capability\Attribute\McpTool;
-use Mcp\Capability\Attribute\Schema;
+use Mcp\Server\Capability\Attribute\CompletionProvider;
+use Mcp\Server\Capability\Attribute\McpTool;
+use Mcp\Server\Capability\Attribute\Schema;
 use Mcp\Schema\Icon;
 use Mcp\Schema\ToolAnnotations;
 

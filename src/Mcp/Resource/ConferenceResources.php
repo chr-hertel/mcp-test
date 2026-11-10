@@ -8,7 +8,7 @@ use App\Repository\ConferenceRepository;
 use App\Repository\SlotRepository;
 use App\Repository\SpeakerRepository;
 use App\Service\ProgrammePresenter;
-use Mcp\Capability\Attribute\McpResource;
+use Mcp\Server\Capability\Attribute\McpResource;
 use Mcp\Schema\Annotations;
 use Mcp\Schema\Content\BlobResourceContents;
 use Mcp\Schema\Enum\Role;

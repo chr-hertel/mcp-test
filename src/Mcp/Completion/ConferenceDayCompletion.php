@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Completion;
 
 use App\Repository\ConferenceRepository;
-use Mcp\Capability\Completion\ProviderInterface;
+use Mcp\Server\Capability\Completion\ProviderInterface;
 
 final class ConferenceDayCompletion implements ProviderInterface
 {

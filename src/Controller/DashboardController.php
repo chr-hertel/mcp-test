@@ -10,7 +10,7 @@ use App\Repository\SlotRepository;
 use App\Repository\SpeakerRepository;
 use App\Repository\TalkRepository;
 use App\Service\ProgrammePresenter;
-use Mcp\Capability\RegistryInterface;
+use Mcp\Server\Capability\RegistryInterface;
 use Mcp\Server\Builder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
