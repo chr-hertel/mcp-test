@@ -123,7 +123,7 @@ final class HttpTransportTest extends McpTestCase
         $rpc = $this->rpc('/mcp');
         $rpc->initialize();
 
-        $unknown = $rpc->request('tools/call', ['name' => 'no_such_tool', 'arguments' => []]);
+        $unknown = $rpc->request('tools/call', ['name' => 'no_such_tool', 'arguments' => new \stdClass()]);
         $this->assertArrayHasKey('error', $unknown);
         $this->assertSame(-32602, $unknown['error']['code'], 'An unknown tool name is a bad parameter, not an unknown method.');
 

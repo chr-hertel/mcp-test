@@ -108,7 +108,7 @@ final class ModernClient
      */
     public function callTool(string $name, array $arguments = [], array $meta = [], array $headerParams = []): array
     {
-        return $this->request('tools/call', ['name' => $name, 'arguments' => $arguments], $meta, $headerParams);
+        return $this->request('tools/call', ['name' => $name, 'arguments' => (object) $arguments], $meta, $headerParams);
     }
 
     /**
@@ -126,7 +126,7 @@ final class ModernClient
         // which carries what describes the *request* rather than what answers it.
         return $this->request('tools/call', [
             'name' => $name,
-            'arguments' => $arguments,
+            'arguments' => (object) $arguments,
             'inputResponses' => $answers,
             'requestState' => $requestState,
         ]);

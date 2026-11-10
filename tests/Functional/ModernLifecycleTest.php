@@ -62,7 +62,7 @@ final class ModernLifecycleTest extends McpTestCase
 
     public function testEveryRequestCarriesItsOwnVersionAndCapabilities(): void
     {
-        $envelope = $this->rpc('tools/call', ['name' => 'describe_request', 'arguments' => []]);
+        $envelope = $this->rpc('tools/call', ['name' => 'describe_request', 'arguments' => new \stdClass()]);
         $data = $envelope['result']['structuredContent'];
 
         $this->assertSame(ModernClient::PROTOCOL_VERSION, $data['protocol_version']);
@@ -169,7 +169,7 @@ final class ModernLifecycleTest extends McpTestCase
         // Round two: the same call, carrying the answer and the sealed state.
         $answered = $this->rpc('tools/call', [
             'name' => 'submit_proposal',
-            'arguments' => [],
+            'arguments' => new \stdClass(),
             'inputResponses' => ['speaker' => ['action' => 'accept', 'content' => [
                 'name' => 'Round Two', 'email' => 'round-two@example.com', 'consent' => 'accepted',
             ]]],
