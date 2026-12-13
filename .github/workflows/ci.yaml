@@ -24,7 +24,7 @@ jobs:
         php: ['8.2', '8.4']
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -44,12 +44,18 @@ jobs:
         # the clone against the tip once more, in case the branch moved between
         # the clone and now.
         #
-        # mcp/sdk needs no equivalent: it comes from Packagist as "dev-main", so
-        # composer resolves the current tip on every run and a break shows up as
-        # a failing check rather than as drift.
+        # mcp/sdk needs no equivalent: the step below moves the lock to its tip on
+        # nightly runs, so a break shows up as a failing check, not as drift.
         run: make upstream-check
 
-      - uses: ramsey/composer-install@v3
+      - name: Move mcp/sdk to the tip of its main branch
+        # composer.lock pins "dev-main" to a commit. Pushes and pull requests
+        # test that commit; the nightly run is the one that looks for breaks.
+        # It has to happen before the install, which compiles the container.
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: make sdk-tip
+
+      - uses: ramsey/composer-install@v4
 
       - name: Seed the databases
         run: make db
@@ -78,7 +84,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -89,15 +95,21 @@ jobs:
       - name: Clone symfony/ai and apply the patches
         run: make upstream
 
+      - name: Move mcp/sdk to the tip of its main branch
+        # composer.lock pins "dev-main" to a commit. Pushes and pull requests
+        # test that commit; the nightly run is the one that looks for breaks.
+        # It has to happen before the install, which compiles the container.
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: make sdk-tip
+
       # bin/link-sdk points the bundle at the mcp/sdk this demo installed, so
       # the bundle's own suite and ours cannot disagree about which SDK they
       # mean — and the patched bundle needs the 2026-07-28 surface, which the
       # "^0.7" its composer.json asks for does not have.
-      - uses: ramsey/composer-install@v3
+      - uses: ramsey/composer-install@v4
 
       - name: symfony/mcp-bundle
         run: make upstream-test
 
       # No mcp/sdk job: we carry no patches against it, so its suite is not ours
-      # to run. Packagist "dev-main" means every run above already resolves its
-      # current tip.
+      # to run. The nightly run above already tests against its current tip.

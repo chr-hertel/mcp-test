@@ -60,11 +60,11 @@ Where upstream comes from:
 The SDK is no longer cloned. Every patch we carried against it has landed on its
 `main`, so a clone would be a slower copy of what composer installs anyway.
 `composer.lock` is committed, though, so `dev-main` stays at the locked commit
-until `composer update mcp/sdk symfony/mcp-bundle` moves it. The alias is needed
-because the bundle requires a release (`mcp/sdk: ^0.10` on `main`) and no dev
-branch satisfies a release constraint on its own; `bin/link-sdk` reads the same
-alias for the bundle's own suite, so the two suites cannot resolve two different
-SDKs.
+until `make sdk-tip` moves it, which the nightly CI run does for itself. The
+alias is needed because the bundle requires a release (`mcp/sdk: ^0.10` on
+`main`) and no dev branch satisfies a release constraint on its own;
+`bin/link-sdk` reads the same alias for the bundle's own suite, so the two
+suites cannot resolve two different SDKs.
 
 The bundle is a clone because protocol revision 2026-07-28 is only on `main`
 and not in any release, and because it carries patches again — see *Four
@@ -1145,7 +1145,8 @@ held the SDK at `39578c2`. Installing from a lock does not check the path
 repository's new requirement, so composer raised no conflict and the container
 failed to compile instead.
 
-The alias is now `dev-main as 0.10.99` and the lock is at `616f8e5`. The bundle
-is cloned at its tip on every run and the SDK is not, so the next breaking SDK
-release can fail the same way: `composer update mcp/sdk symfony/mcp-bundle` is
-the first thing to try.
+The alias is now `dev-main as 0.10.99` and the lock is at `616f8e5`. The nightly
+run now starts with `make sdk-tip`, so it tests both libraries at their tips. A
+push still tests the locked SDK against the bundle's tip, and can fail this way
+again: run `make sdk-tip && make install`, and raise the alias if composer
+reports a conflict.

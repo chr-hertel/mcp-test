@@ -71,6 +71,12 @@ export-patches: ## Re-split patches/ from upstream/symfony-ai, verified against 
 install: ## composer install (needs upstream/ to exist first)
 	composer install
 
+# Only the lock moves, because installing compiles the container and that is the
+# step a mismatched SDK breaks. Run `make install` afterwards.
+.PHONY: sdk-tip
+sdk-tip: ## Move composer.lock to the tip of mcp/sdk main (then: make install)
+	composer update mcp/sdk symfony/mcp-bundle --with-all-dependencies --minimal-changes --no-install --no-scripts --no-interaction
+
 .PHONY: setup
 setup: install db ## Full first-run setup
 
