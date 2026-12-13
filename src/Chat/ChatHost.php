@@ -11,14 +11,14 @@ use Mcp\Schema\Content\TextResourceContents;
 use Mcp\Schema\Enum\Role;
 use Psr\Log\LoggerInterface;
 use Symfony\AI\Agent\AgentInterface;
-use Symfony\AI\Chat\ManagedStoreInterface;
-use Symfony\AI\Chat\MessageStoreInterface;
+use Symfony\AI\Agent\MessageStore\MessageStoreInterface;
 use Symfony\AI\McpBundle\Client\McpClientInterface;
 use Symfony\AI\Platform\Message\AssistantMessage;
 use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
 use Symfony\AI\Platform\Message\ToolCallMessage;
 use Symfony\AI\Platform\Message\UserMessage;
+use Symfony\Component\Uid\UuidV7;
 
 /**
  * One conversation, and the three ways an MCP host feeds it.
@@ -34,9 +34,10 @@ use Symfony\AI\Platform\Message\UserMessage;
  * - {@see attach()}    the user attaches a resource, which is context for the
  *                      next question rather than a question of its own.
  *
- * The bag it keeps is the agent's own: the tool call messages the agent appends
- * while working stay in it, which is what the chat renders as the trail of MCP
- * calls under each answer, and what the model sees as history on the next turn.
+ * The bag it keeps is the one the agent's execution hands back: it includes the
+ * tool call messages of the run, which is what the chat renders as the trail of
+ * MCP calls under each answer, and what the model sees as history on the next
+ * turn.
  */
 final class ChatHost
 {
@@ -45,9 +46,15 @@ final class ChatHost
      */
     private const ATTACHMENT_LIMIT = 4000;
 
+    /**
+     * Message stores keep conversations apart by id. This one lives in the
+     * visitor's session and there is one per session, so the id can be fixed.
+     */
+    private const CONVERSATION = '0199a1f0-0000-7000-8000-000000000001';
+
     public function __construct(
         private readonly AgentInterface $agent,
-        private readonly MessageStoreInterface&ManagedStoreInterface $store,
+        private readonly MessageStoreInterface $store,
         private readonly McpClientInterface $servers,
         private readonly HostPlatform $platform,
         private readonly LoggerInterface $logger,
@@ -63,7 +70,7 @@ final class ChatHost
     {
         $entries = [];
 
-        foreach ($this->store->load()->getMessages() as $message) {
+        foreach ($this->load()->getMessages() as $message) {
             if ($message instanceof UserMessage) {
                 $entries[] = $this->entry('user', $message->asText() ?? '');
 
@@ -101,8 +108,8 @@ final class ChatHost
             return;
         }
 
-        $messages = $this->store->load();
-        $messages->add(Message::ofUser($question));
+        $messages = $this->load();
+        $messages = $messages->with(Message::ofUser($question));
 
         $this->run($messages);
     }
@@ -123,13 +130,13 @@ final class ChatHost
             return;
         }
 
-        $messages = $this->store->load();
+        $messages = $this->load();
 
         try {
             $result = $this->servers->get($server)->getPrompt($prompt, array_filter($arguments, static fn (string $value): bool => '' !== trim($value)));
         } catch (\Throwable $e) {
             $this->logger->error('Getting a prompt from an MCP server failed.', ['server' => $server, 'prompt' => $prompt, 'exception' => $e]);
-            $messages->add(Message::ofAssistant(\sprintf('The **%s** server could not render `%s`: %s', $server, $prompt, $e->getMessage())));
+            $messages = $messages->with(Message::ofAssistant(\sprintf('The **%s** server could not render `%s`: %s', $server, $prompt, $e->getMessage())));
             $this->store->save($messages);
 
             return;
@@ -142,7 +149,7 @@ final class ChatHost
                 continue;
             }
 
-            $messages->add(Role::Assistant === $message->role ? Message::ofAssistant($text) : Message::ofUser($text));
+            $messages = $messages->with(Role::Assistant === $message->role ? Message::ofAssistant($text) : Message::ofUser($text));
         }
 
         $this->run($messages);
@@ -161,13 +168,13 @@ final class ChatHost
             return;
         }
 
-        $messages = $this->store->load();
+        $messages = $this->load();
 
         try {
             $result = $this->servers->get($server)->readResource($uri);
         } catch (\Throwable $e) {
             $this->logger->error('Reading a resource from an MCP server failed.', ['server' => $server, 'uri' => $uri, 'exception' => $e]);
-            $messages->add(Message::ofAssistant(\sprintf('The **%s** server could not read `%s`: %s', $server, $uri, $e->getMessage())));
+            $messages = $messages->with(Message::ofAssistant(\sprintf('The **%s** server could not read `%s`: %s', $server, $uri, $e->getMessage())));
             $this->store->save($messages);
 
             return;
@@ -190,14 +197,14 @@ final class ChatHost
             $text = mb_substr($text, 0, self::ATTACHMENT_LIMIT)."\n…";
         }
 
-        $messages->add(Message::ofUser(\sprintf("Context from the MCP resource `%s` on the %s server:\n\n%s", $uri, $server, $text)));
+        $messages = $messages->with(Message::ofUser(\sprintf("Context from the MCP resource `%s` on the %s server:\n\n%s", $uri, $server, $text)));
 
         $this->store->save($messages);
     }
 
     public function reset(): void
     {
-        $this->store->drop();
+        $this->store->delete(new UuidV7(self::CONVERSATION));
     }
 
     /**
@@ -216,19 +223,18 @@ final class ChatHost
     }
 
     /**
-     * One turn: the agent runs, appending its tool calls to the same bag, and
-     * whatever it ends up saying is appended as the answer.
+     * One turn: the agent runs, and the conversation it hands back holds the
+     * messages it was given, its tool calls and their results, and the answer.
      */
     private function run(MessageBag $messages): void
     {
         try {
-            $result = $this->agent->call($messages)->getResult();
-            $messages->add(Message::ofAssistant($result));
+            $messages = $this->agent->call($messages)->getMessages();
         } catch (\Throwable $e) {
             // A tool that failed, a server that is down, a model that refused:
             // the conversation says so and stays usable.
             $this->logger->error('A chat turn failed.', ['exception' => $e]);
-            $messages->add(Message::ofAssistant(\sprintf('That turn did not finish: %s', $e->getMessage())));
+            $messages = $messages->with(Message::ofAssistant(\sprintf('That turn did not finish: %s', $e->getMessage())));
         } finally {
             $this->store->save($messages);
 
@@ -236,6 +242,11 @@ final class ChatHost
             // go; the next one reopens them transparently.
             $this->servers->disconnect();
         }
+    }
+
+    private function load(): MessageBag
+    {
+        return $this->store->load(new UuidV7(self::CONVERSATION));
     }
 
     private function textOf(object $content): ?string

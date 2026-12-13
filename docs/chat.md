@@ -16,7 +16,7 @@ It is built out of three Symfony libraries and no glue of its own:
 | `symfony/mcp-bundle` | the client: two connections, configured in `mcp.yaml` |
 | `symfony/ai-agent` + `symfony/ai-mcp-tool` | the agent, and the toolbox that is a remote MCP server |
 | `symfony/ai-bundle` | the wiring of both, in `ai.yaml` |
-| `symfony/ai-chat` | the conversation, stored in the HTTP session |
+| `symfony/ai-session-message-store` | the conversation, stored in the HTTP session |
 | Symfony UX (Live Components, Stimulus, Asset Mapper) | the page, without a JavaScript build step |
 
 ## What a host is, beyond an agent with tools
@@ -128,8 +128,8 @@ The prompt form is a plain controller action instead
 differ per prompt and want the server's completions behind them; a Live Component
 would have bought nothing there.
 
-The transcript is the agent's own message bag, kept in the session by
-`symfony/ai-chat`'s session store. It holds the tool call messages as well as the
+The transcript is the message bag the agent's execution returns, kept in the
+session by `symfony/ai-session-message-store`. It holds the tool call messages as well as the
 prose, which is why the trail under each answer can show the arguments sent and
 the bytes that came back — and why the model sees all of it as history on the
 next turn.

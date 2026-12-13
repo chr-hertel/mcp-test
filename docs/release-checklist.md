@@ -45,7 +45,7 @@ purpose — `schedule_talk` needs candidates.
 
 Nothing below this line is worth doing if these are red.
 
-- [ ] `make check` → **78 tests / 272 assertions OK**, then the STDIO cells of
+- [ ] `make check` → **107 tests / 356 assertions OK**, then the STDIO cells of
       the protocol matrix, **0 failed**:
 
   | Server | handshake (2025-11-25) | modern (2026-07-28) |

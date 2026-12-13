@@ -36,6 +36,27 @@ final class ChatComponentTest extends McpTestCase
         self::assertStringContainsString('Doctrine Without Tears', $rendered);
     }
 
+    public function testASecondQuestionContinuesTheConversation(): void
+    {
+        self::createClient();
+
+        $component = $this->createLiveComponent('chat');
+
+        $component->set('message', 'Which talks are about doctrine?')->call('submit');
+        $rendered = $component
+            ->set('message', 'hello')
+            ->call('submit')
+            ->render()
+            ->toString();
+
+        // The session store refuses a conversation that does not continue the one
+        // it holds, so both turns have to be in there, tool trail included.
+        self::assertStringContainsString('Which talks are about doctrine?', $rendered);
+        self::assertSame(1, substr_count($rendered, 'called <b>search_talks</b>'));
+        self::assertStringContainsString('These are the tools I can reach', $rendered);
+        self::assertStringNotContainsString('That turn did not finish', $rendered);
+    }
+
     public function testAttachingAResourceAndResetting(): void
     {
         self::createClient();

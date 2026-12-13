@@ -50,7 +50,7 @@ final class ModelSamplingHandler implements SamplingCallbackInterface
         $messages = new MessageBag();
 
         if (null !== $request->systemPrompt) {
-            $messages->add(Message::forSystem($request->systemPrompt));
+            $messages = $messages->with(Message::forSystem($request->systemPrompt));
         }
 
         foreach ($request->messages as $message) {
@@ -60,7 +60,7 @@ final class ModelSamplingHandler implements SamplingCallbackInterface
                 continue;
             }
 
-            $messages->add(Role::Assistant === $message->role
+            $messages = $messages->with(Role::Assistant === $message->role
                 ? Message::ofAssistant($message->content->text)
                 : Message::ofUser($message->content->text));
         }

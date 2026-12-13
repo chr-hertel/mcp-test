@@ -11,7 +11,7 @@ use App\Tests\Support\McpTestCase;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\NullLogger;
 use Symfony\AI\Agent\AgentInterface;
-use Symfony\AI\Chat\InMemory\Store;
+use Symfony\AI\Agent\MessageStore\InMemoryMessageStore;
 use Symfony\AI\McpBundle\Client\McpClientInterface;
 
 /**
@@ -109,6 +109,6 @@ final class ChatTurnTest extends McpTestCase
         $platform = $container->get(HostPlatform::class);
         \assert($platform instanceof HostPlatform);
 
-        return new ChatHost($agent, new Store(), $servers, $platform, new NullLogger());
+        return new ChatHost($agent, new InMemoryMessageStore(), $servers, $platform, new NullLogger());
     }
 }

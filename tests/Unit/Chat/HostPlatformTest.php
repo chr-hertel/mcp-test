@@ -10,7 +10,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\AI\Platform\Exception\RuntimeException;
 use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
-use Symfony\AI\Platform\Test\InMemoryPlatform;
+use Symfony\AI\Platform\PlatformInterface;
+use Symfony\AI\Platform\Test\MockPlatformFactory;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
 /**
@@ -78,15 +79,15 @@ final class HostPlatformTest extends TestCase
 
                 return new ScriptedPlatform();
             },
-            'anthropic' => static function () use (&$built): InMemoryPlatform {
+            'anthropic' => static function () use (&$built): PlatformInterface {
                 $built[] = 'anthropic';
 
-                return new InMemoryPlatform('answered by the remote platform');
+                return MockPlatformFactory::createPlatform('answered by the remote platform');
             },
-            'openai' => static function () use (&$built): InMemoryPlatform {
+            'openai' => static function () use (&$built): PlatformInterface {
                 $built[] = 'openai';
 
-                return new InMemoryPlatform('answered by the remote platform');
+                return MockPlatformFactory::createPlatform('answered by the remote platform');
             },
         ]);
     }
