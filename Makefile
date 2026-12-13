@@ -15,7 +15,7 @@ SERVER_WORKERS ?= 6
 # mcp/sdk comes from Packagist: the 2026-07-28 surface is on its main branch and
 # we carry no patches against it, so a clone would only be a slower copy of what
 # composer already installs. The constraint is aliased because symfony/mcp-bundle
-# requires "^0.8.1", which no dev branch satisfies on its own.
+# requires "^0.10", which no dev branch satisfies on its own.
 #
 # symfony/mcp-bundle stays a clone because the 2026-07-28 surface is only on
 # main, not in any release. patches/ is empty right now — everything this demo

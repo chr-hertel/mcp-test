@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "884ab596c8773fb3318186814dfb77d1",
+    "content-hash": "8a76bbf83092a5db695a2902237a4e95",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1138,22 +1138,21 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/modelcontextprotocol/php-sdk.git",
-                "reference": "39578c23881afa3e658f448b80ec4239c3b7a164"
+                "reference": "616f8e54f6826f712575e10718f25ece48a9ed41"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/modelcontextprotocol/php-sdk/zipball/39578c23881afa3e658f448b80ec4239c3b7a164",
-                "reference": "39578c23881afa3e658f448b80ec4239c3b7a164",
+                "url": "https://api.github.com/repos/modelcontextprotocol/php-sdk/zipball/616f8e54f6826f712575e10718f25ece48a9ed41",
+                "reference": "616f8e54f6826f712575e10718f25ece48a9ed41",
                 "shasum": ""
             },
             "require": {
-                "ext-fileinfo": "*",
                 "opis/json-schema": "^2.4",
-                "php": "^8.1",
+                "php": "^8.2",
                 "php-http/discovery": "^1.20",
-                "phpdocumentor/reflection-docblock": "^5.6 || ^6.0",
+                "phpdocumentor/reflection-docblock": "^6.0",
                 "psr/clock": "^1.0",
-                "psr/container": "^1.0 || ^2.0",
+                "psr/container": "^1.1 || ^2.0",
                 "psr/event-dispatcher": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.1",
@@ -1162,13 +1161,22 @@
                 "psr/http-server-middleware": "^1.0",
                 "psr/log": "^1.0 || ^2.0 || ^3.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
+                "symfony/polyfill-mbstring": "^1.0",
                 "symfony/uid": "^5.4 || ^6.4 || ^7.3 || ^8.0"
             },
             "conflict": {
                 "phpstan/phpstan": "2.3.0"
             },
+            "replace": {
+                "mcp/client": "self.version",
+                "mcp/schema": "self.version",
+                "mcp/server": "self.version"
+            },
             "require-dev": {
+                "amphp/amp": "^3.0",
+                "amphp/http-server": "^3.3",
                 "composer/semver": "^3.0",
+                "deptrac/deptrac": "^3.0 || ^4.0",
                 "ext-openssl": "*",
                 "firebase/php-jwt": "^6.10 || ^7.0",
                 "laminas/laminas-httphandlerrunner": "^2.12",
@@ -1181,18 +1189,16 @@
                 "phpunit/phpunit": "^10.5",
                 "psr/cache": "^1.0 || ^2.0 || ^3.0",
                 "psr/simple-cache": "^2.0 || ^3.0",
+                "react/async": "^4.3",
+                "react/http": "^1.11",
+                "react/promise": "^3.0",
+                "revolt/event-loop": "^1.0",
                 "symfony/cache": "^5.4 || ^6.4 || ^7.3 || ^8.0",
                 "symfony/console": "^5.4 || ^6.4 || ^7.3 || ^8.0",
                 "symfony/finder": "^5.4 || ^6.4 || ^7.3 || ^8.0",
                 "symfony/http-client": "^5.4 || ^6.4 || ^7.3 || ^8.0",
                 "symfony/lock": "^5.4 || ^6.4 || ^7.3 || ^8.0",
                 "symfony/process": "^5.4 || ^6.4 || ^7.3 || ^8.0"
-            },
-            "suggest": {
-                "firebase/php-jwt": "Required for the JwtTokenValidator.",
-                "psr/cache-implementation": "Required for JwtTokenValidator::fromIssuer() to cache metadata and keys.",
-                "symfony/finder": "Required for file-based discovery.",
-                "symfony/lock": "Required for the SymfonyLockSessionLock."
             },
             "default-branch": true,
             "type": "library",
@@ -1224,7 +1230,7 @@
                 "issues": "https://github.com/modelcontextprotocol/php-sdk/issues",
                 "source": "https://github.com/modelcontextprotocol/php-sdk/tree/main"
             },
-            "time": "2026-10-18T13:49:04+00:00"
+            "time": "2026-12-09T08:59:46+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -4268,20 +4274,22 @@
             "dist": {
                 "type": "path",
                 "url": "upstream/symfony-ai/src/mcp-bundle",
-                "reference": "4288624c0ae32a2d5dc08628819e4922592f5d9b"
+                "reference": "9472a17648e7dfe9ba65541f1616ce30f32f14a4"
             },
             "require": {
-                "mcp/sdk": "^0.9",
+                "mcp/sdk": "^0.10",
                 "php-http/discovery": "^1.20",
-                "symfony/config": "^7.3|^8.0",
-                "symfony/console": "^7.3|^8.0",
-                "symfony/dependency-injection": "^7.3|^8.0",
-                "symfony/finder": "^7.3|^8.0",
-                "symfony/framework-bundle": "^7.3|^8.0",
-                "symfony/http-foundation": "^7.3|^8.0",
-                "symfony/http-kernel": "^7.3|^8.0",
-                "symfony/psr-http-message-bridge": "^7.3|^8.0",
-                "symfony/routing": "^7.3|^8.0",
+                "psr/cache": "^1.0|^2.0|^3.0",
+                "psr/http-factory-implementation": "*",
+                "symfony/config": "^7.4|^8.0",
+                "symfony/console": "^7.4|^8.0",
+                "symfony/dependency-injection": "^7.4|^8.0",
+                "symfony/finder": "^7.4|^8.0",
+                "symfony/framework-bundle": "^7.4|^8.0",
+                "symfony/http-foundation": "^7.4|^8.0",
+                "symfony/http-kernel": "^7.4|^8.0",
+                "symfony/psr-http-message-bridge": "^7.4|^8.0",
+                "symfony/routing": "^7.4|^8.0",
                 "symfony/service-contracts": "^2.5|^3"
             },
             "require-dev": {
@@ -4290,8 +4298,17 @@
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^11.5.53",
+                "psr/simple-cache": "^1.0|^2.0|^3.0",
+                "symfony/cache": "^7.4|^8.0",
+                "symfony/filesystem": "^7.4|^8.0",
+                "symfony/http-client": "^7.4|^8.0",
                 "symfony/monolog-bundle": "^3.10 || ^4.0",
-                "symfony/twig-bundle": "^7.3|^8.0"
+                "symfony/security-bundle": "^7.4|^8.0",
+                "symfony/security-core": "^7.4|^8.0",
+                "symfony/twig-bundle": "^7.4|^8.0"
+            },
+            "suggest": {
+                "symfony/lock": "Required for a session lock with any store but \"file\"."
             },
             "type": "symfony-bundle",
             "extra": {
@@ -9741,8 +9758,8 @@
         {
             "package": "mcp/sdk",
             "version": "dev-main",
-            "alias": "0.9.99",
-            "alias_normalized": "0.9.99.0"
+            "alias": "0.10.99",
+            "alias_normalized": "0.10.99.0"
         }
     ],
     "minimum-stability": "stable",
